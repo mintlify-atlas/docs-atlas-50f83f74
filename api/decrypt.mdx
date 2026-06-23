@@ -1,7 +1,7 @@
 ---
-title: "decrypt() — Post-Quantum Decryption Function"
+title: "decrypt() — Post-Quantum ECIES Decryption Function"
 sidebarTitle: "decrypt()"
-description: "Decrypt a payload produced by encrypt() using the receiver's ML-KEM secret key. Recovers the shared secret via KEM decapsulation and authenticates with AEAD."
+description: "Decrypt a payload produced by encrypt() using the receiver's ML-KEM secret key. Recovers the shared secret via KEM decapsulation and verifies with AEAD."
 ---
 
 The `decrypt` function is the counterpart to `encrypt` in `@ecies/post-quantum`. It takes an encrypted payload and the receiver's ML-KEM secret key, recovers the shared secret through KEM decapsulation, and uses the AEAD cipher to authenticate and decrypt the symmetric ciphertext — returning the original plaintext bytes.
@@ -81,5 +81,5 @@ console.log(decoder.decode(decrypted)); // "secret message"
 - Throws `Error: Unsupported asymmetric algorithm: <value>` if `config.asymmetricAlgorithm` is set to an unrecognised value.
 
 <Note>
-  Authentication failures are detected and surfaced automatically by the AEAD cipher. You do not need to manually verify data integrity — a successful return from `decrypt` guarantees the ciphertext was produced by a holder of the corresponding private key and has not been tampered with.
+  Authentication failures are detected and surfaced automatically by the AEAD cipher. You do not need to manually verify data integrity — a successful return from `decrypt` guarantees the ciphertext was encrypted with the corresponding public key and has not been tampered with.
 </Note>

@@ -1,7 +1,7 @@
 ---
-title: "Security Properties of @ecies/post-quantum"
+title: "Security Design and Guarantees of @ecies/post-quantum"
 sidebarTitle: "Security"
-description: "Understand the cryptographic guarantees of @ecies/post-quantum: ML-KEM key encapsulation, AEAD authentication, payload format, and algorithm selection guidance."
+description: "Understand the cryptographic guarantees of @ecies/post-quantum: ML-KEM key encapsulation, AEAD payload authentication, and algorithm selection guidance."
 ---
 
 `@ecies/post-quantum` is built on well-audited, standards-track cryptographic primitives. Understanding what the library guarantees — and what it deliberately leaves outside its scope — helps you integrate it correctly into a larger security architecture. This page covers the ML-KEM standard, the KEM+DEM construction used internally, authentication properties, and practical algorithm selection guidance.

@@ -1,5 +1,5 @@
 ---
-title: "encrypt() — Post-Quantum Encryption Function"
+title: "encrypt() — Post-Quantum ECIES Encryption Function"
 sidebarTitle: "encrypt()"
 description: "Encrypt arbitrary byte data using a receiver's ML-KEM public key. Combines KEM encapsulation with AES-256-GCM or XChaCha20-Poly1305 symmetric encryption."
 ---
@@ -48,7 +48,7 @@ function encrypt(
 ## How It Works
 
 1. Calls `config.asymmetricModule.encapsulate(receiverPK)`, which returns `{ cipherText: pke, sharedSecret }`. The `pke` is the encapsulated key that the receiver needs to recover the shared secret.
-2. Uses `sharedSecret` as the symmetric key to encrypt `data` with the configured AEAD cipher (AES-256-GCM or XChaCha20-Poly1305), prepending a random nonce and appending an authentication tag.
+2. Uses `sharedSecret` as the symmetric key to encrypt `data` with the configured AEAD cipher (AES-256-GCM or XChaCha20-Poly1305), producing a payload of `nonce || AEAD tag || ciphertext`.
 3. Returns `concat(pke, nonce, tag, ciphertext)` as a single `Uint8Array`.
 
 ## Examples

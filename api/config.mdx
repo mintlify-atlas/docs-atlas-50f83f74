@@ -1,7 +1,7 @@
 ---
 title: "Config — Algorithm Configuration for Post-Quantum ECIES"
 sidebarTitle: "Config"
-description: "Configure ML-KEM variant, symmetric cipher, and nonce length for encrypt() and decrypt(). Covers Config class properties, computed getters, DEFAULT_CONFIG, and PKE size reference."
+description: "Configure the ML-KEM variant, symmetric cipher, and nonce length for encrypt() and decrypt(). Covers Config properties, getters, and DEFAULT_CONFIG."
 ---
 
 The `Config` class controls every algorithm choice in `@ecies/post-quantum`. It lets you select the ML-KEM key encapsulation variant, the AEAD symmetric cipher, and the nonce length — and exposes computed getters that resolve these choices into concrete cryptographic modules and payload sizes used internally by `encrypt()` and `decrypt()`.
