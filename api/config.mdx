@@ -1,0 +1,127 @@
+---
+title: "Config — Algorithm Configuration for Post-Quantum ECIES"
+sidebarTitle: "Config"
+description: "Configure ML-KEM variant, symmetric cipher, and nonce length for encrypt() and decrypt(). Covers Config class properties, computed getters, DEFAULT_CONFIG, and PKE size reference."
+---
+
+The `Config` class controls every algorithm choice in `@ecies/post-quantum`. It lets you select the ML-KEM key encapsulation variant, the AEAD symmetric cipher, and the nonce length — and exposes computed getters that resolve these choices into concrete cryptographic modules and payload sizes used internally by `encrypt()` and `decrypt()`.
+
+## Type Exports
+
+```typescript
+export type AsymmetricAlgorithm = "ml-kem-512" | "ml-kem-768" | "ml-kem-1024";
+export type SymmetricAlgorithm  = "aes-256-gcm" | "xchacha20";
+export type NonceLength         = 12 | 16; // AES-256-GCM only
+```
+
+## Class Properties
+
+<ParamField path="asymmetricAlgorithm" type="AsymmetricAlgorithm">
+  The ML-KEM variant to use for key encapsulation and decapsulation. Defaults to `"ml-kem-768"`, which is the variant recommended by NIST FIPS 203.
+
+  | Value | Security level | `pkeSize` |
+  |-------|---------------|-----------|
+  | `"ml-kem-512"` | Level 1 | 768 bytes |
+  | `"ml-kem-768"` | Level 3 (default) | 1088 bytes |
+  | `"ml-kem-1024"` | Level 5 | 1568 bytes |
+</ParamField>
+
+<ParamField path="symmetricAlgorithm" type="SymmetricAlgorithm">
+  The AEAD cipher to use for symmetric encryption and authentication. Defaults to `"aes-256-gcm"`.
+
+  | Value | Cipher | Nonce |
+  |-------|--------|-------|
+  | `"aes-256-gcm"` | AES-256-GCM | 12 or 16 bytes (see `symmetricNonceLength`) |
+  | `"xchacha20"` | XChaCha20-Poly1305 | Always 24 bytes |
+</ParamField>
+
+<ParamField path="symmetricNonceLength" type="NonceLength">
+  Nonce length in bytes for AES-256-GCM. Defaults to `16`. Accepted values are `12` or `16`. This property is **ignored** when `symmetricAlgorithm` is `"xchacha20"` — XChaCha20-Poly1305 always uses a 24-byte nonce.
+</ParamField>
+
+## Computed Getters
+
+### `asymmetricModule` <span style={{fontWeight: 'normal', fontSize: '0.9em'}}>(read-only)</span>
+
+Returns the `@noble/post-quantum` ML-KEM module corresponding to the current `asymmetricAlgorithm`. The returned module exposes three methods:
+
+| Method | Description |
+|--------|-------------|
+| `keygen()` | Generates a `{ publicKey, secretKey }` key pair |
+| `encapsulate(publicKey)` | Returns `{ cipherText, sharedSecret }` |
+| `decapsulate(cipherText, secretKey)` | Returns `sharedSecret` |
+
+Throws `Error: Unsupported asymmetric algorithm: <value>` if `asymmetricAlgorithm` is set to an unrecognised string.
+
+### `pkeSize` <span style={{fontWeight: 'normal', fontSize: '0.9em'}}>(read-only)</span>
+
+Returns the PKE ciphertext size in bytes for the current `asymmetricAlgorithm`. Used internally by `decrypt()` to split the leading `pke_ciphertext` from the rest of the encrypted payload.
+
+| `asymmetricAlgorithm` | `pkeSize` |
+|-----------------------|-----------|
+| `"ml-kem-512"` | `768` |
+| `"ml-kem-768"` | `1088` |
+| `"ml-kem-1024"` | `1568` |
+
+## `DEFAULT_CONFIG`
+
+`DEFAULT_CONFIG` is a pre-constructed, exported singleton `Config` instance with the following defaults:
+
+| Property | Default value |
+|----------|--------------|
+| `asymmetricAlgorithm` | `"ml-kem-768"` |
+| `symmetricAlgorithm` | `"aes-256-gcm"` |
+| `symmetricNonceLength` | `16` |
+
+It is the value used by `encrypt()` and `decrypt()` when no `config` argument is supplied.
+
+<Warning>
+  `DEFAULT_CONFIG` is a **mutable singleton**. Assigning to its properties (e.g. `DEFAULT_CONFIG.asymmetricAlgorithm = "ml-kem-1024"`) will affect every subsequent `encrypt()` and `decrypt()` call that relies on the default. For isolated or non-default configuration, always construct a fresh `new Config()` instance instead.
+</Warning>
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript Using defaults
+import { DEFAULT_CONFIG, encrypt, decrypt } from "@ecies/post-quantum";
+
+// DEFAULT_CONFIG uses ML-KEM-768 + AES-256-GCM (16-byte nonce)
+const { publicKey, secretKey } = DEFAULT_CONFIG.asymmetricModule.keygen();
+
+const data = new TextEncoder().encode("hello world");
+const encrypted = encrypt(publicKey, data);
+const decrypted = decrypt(secretKey, encrypted);
+
+console.log(new TextDecoder().decode(decrypted)); // "hello world"
+```
+
+```typescript Custom config (recommended)
+import { Config, encrypt, decrypt } from "@ecies/post-quantum";
+
+const config = new Config();
+config.asymmetricAlgorithm = "ml-kem-1024";
+config.symmetricAlgorithm = "xchacha20";
+
+const { publicKey, secretKey } = config.asymmetricModule.keygen();
+const data = new TextEncoder().encode("hello world");
+
+const encrypted = encrypt(publicKey, data, config);
+const decrypted = decrypt(secretKey, encrypted, config);
+
+console.log(new TextDecoder().decode(decrypted)); // "hello world"
+```
+
+</CodeGroup>
+
+## PKE Sizes Reference
+
+The total payload overhead added by `encrypt()` is the sum of the PKE ciphertext, nonce, and AEAD authentication tag:
+
+| Variant | `pkeSize` | Payload overhead |
+|---------|-----------|-----------------|
+| `ml-kem-512` | 768 bytes | 768 + nonce + 16 bytes |
+| `ml-kem-768` | 1088 bytes | 1088 + nonce + 16 bytes |
+| `ml-kem-1024` | 1568 bytes | 1568 + nonce + 16 bytes |
+
+Where **nonce** is 12 or 16 bytes for AES-256-GCM (controlled by `symmetricNonceLength`), or always 24 bytes for XChaCha20-Poly1305.

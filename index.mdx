@@ -1,20 +1,78 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "@ecies/post-quantum: Post-Quantum Encryption for TypeScript"
+sidebarTitle: "Home"
+description: "Post-quantum Integrated Encryption Scheme in TypeScript using ML-KEM key encapsulation and AES-256-GCM or XChaCha20-Poly1305 symmetric ciphers."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+`@ecies/post-quantum` is a TypeScript library that brings post-quantum cryptography to your application. It replaces the elliptic-curve key exchange in classic ECIES with **ML-KEM** (Module-Lattice Key Encapsulation Mechanism, NIST FIPS 203), making your encrypted messages resistant to attacks from quantum computers — while keeping the familiar `encrypt` / `decrypt` API simple enough to use in minutes.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Installation" icon="box" href="/installation">
+    Install via npm, pnpm, yarn, or bun and get the package into your project.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Generate a key pair and encrypt your first message in under a minute.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/guides/configuration">
+    Choose your ML-KEM variant and symmetric cipher to match your security needs.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/encrypt">
+    Full type signatures for `encrypt`, `decrypt`, and the `Config` class.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Why post-quantum?
+
+Classical public-key cryptography (RSA, ECC) is vulnerable to Shor's algorithm running on a sufficiently powerful quantum computer. ML-KEM is a lattice-based key encapsulation mechanism standardised by NIST that is believed to be secure against both classical and quantum adversaries.
+
+`@ecies/post-quantum` uses ML-KEM purely for key encapsulation — the resulting shared secret is then fed into a fast, authenticated symmetric cipher (AES-256-GCM or XChaCha20-Poly1305) to encrypt the actual payload.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Three security levels" icon="shield-halved">
+    ML-KEM-512, ML-KEM-768 (NIST recommended default), and ML-KEM-1024 — choose the right trade-off between speed and security margin.
+  </Card>
+  <Card title="Two AEAD ciphers" icon="lock">
+    AES-256-GCM with native acceleration or XChaCha20-Poly1305 for environments where constant-time guarantees matter more.
+  </Card>
+  <Card title="Universal runtime support" icon="globe">
+    Works on Node.js ≥16, Bun, Deno, all modern browsers, and React Native out of the box.
+  </Card>
+  <Card title="Native crypto fallbacks" icon="microchip">
+    Delegates to `node:crypto` when available via `@ecies/ciphers`, falling back to pure-JS implementations automatically.
+  </Card>
+</CardGroup>
+
+## Quick example
+
+```typescript
+import { DEFAULT_CONFIG, decrypt, encrypt } from "@ecies/post-quantum";
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+// Generate a key pair using the default ML-KEM-768 module
+const { secretKey, publicKey } = DEFAULT_CONFIG.asymmetricModule.keygen();
+
+const msg = encoder.encode("hello world🌍");
+const encrypted = encrypt(publicKey, msg);
+const decrypted = decrypt(secretKey, encrypted);
+
+console.log(decoder.decode(decrypted)); // "hello world🌍"
+```
+
+<Steps>
+  <Step title="Install the package">
+    Add `@ecies/post-quantum` to your project with your preferred package manager. See [Installation](/installation) for all options.
+  </Step>
+  <Step title="Generate a key pair">
+    Call `DEFAULT_CONFIG.asymmetricModule.keygen()` to produce a `{ publicKey, secretKey }` pair using ML-KEM-768.
+  </Step>
+  <Step title="Encrypt and decrypt">
+    Pass the public key to `encrypt()` and the secret key to `decrypt()`. Both functions accept and return raw `Uint8Array` buffers.
+  </Step>
+  <Step title="Tune the configuration">
+    Optionally create a custom `Config` to pick a different ML-KEM variant or swap the symmetric cipher. See [Configuration](/guides/configuration).
+  </Step>
+</Steps>

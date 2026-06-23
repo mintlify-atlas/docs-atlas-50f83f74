@@ -1,0 +1,64 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "@ecies/post-quantum",
+  "projectDescription": "A TypeScript library implementing post-quantum Integrated Encryption Scheme (IES) using ML-KEM for key encapsulation and AES-256-GCM or XChaCha20-Poly1305 for symmetric encryption.",
+  "theme": "luma",
+  "primaryColor": "#6366f1",
+  "lightColor": "#818cf8",
+  "darkColor": "#4338ca",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/configuration",
+              "guides/platforms",
+              "guides/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/encrypt",
+              "api/decrypt",
+              "api/config"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "ML-KEM (Module-Lattice Key Encapsulation Mechanism) for post-quantum key exchange",
+    "Supports ML-KEM-512, ML-KEM-768 (NIST recommended default), and ML-KEM-1024",
+    "AES-256-GCM and XChaCha20-Poly1305 symmetric ciphers",
+    "Multi-platform support: Node.js, Bun, Deno, Browser, React Native",
+    "Uses native crypto implementations where available via @ecies/ciphers",
+    "Configurable nonce length for AES-256-GCM (12 or 16 bytes)"
+  ],
+  "publicApiSurface": [
+    "encrypt(receiverPK: Uint8Array, data: Uint8Array, config?: Config): Uint8Array",
+    "decrypt(receiverSK: Uint8Array, data: Uint8Array, config?: Config): Uint8Array",
+    "class Config { asymmetricAlgorithm, symmetricAlgorithm, symmetricNonceLength, asymmetricModule, pkeSize }",
+    "DEFAULT_CONFIG: Config",
+    "type AsymmetricAlgorithm = 'ml-kem-512' | 'ml-kem-768' | 'ml-kem-1024'",
+    "type SymmetricAlgorithm = 'aes-256-gcm' | 'xchacha20'",
+    "type NonceLength = 12 | 16"
+  ]
+}
